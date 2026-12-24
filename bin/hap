@@ -1,31 +1,36 @@
 #!/bin/zsh
 
+ffmpeg="$(brew --prefix ffmpeg-full)/bin/ffmpeg"
+
 format="hap"
-if [[ "$1" =~ ^hap(_alpha|_q|_q_alpha)?$ ]]; then
+if [[ "$1" =~ ^hap(_alpha|_q)?$ ]]; then
   format="$1"
   shift
 fi
 
 files=( "$@" )
 if [[ ${#files[@]} -eq 0 ]]; then
-  files=( *.mov )
+  files=( *.mov(N) )
 fi
 
 if [[ ${#files[@]} -eq 0 ]]; then
-  echo "❌ 対象ファイルが見つかりません。"
+  echo "❌ No input files found."
   exit 1
 fi
 
 for input in "${files[@]}"; do
   if [[ ! -f "$input" ]]; then
-    echo "⚠️ スキップ: $input（ファイルが存在しません）"
+    echo "⚠️ Skipped: $input (file not found)"
     continue
   fi
 
   base="${input%.*}"
   output="${base}_${format}.mov"
 
-  echo "▶️ 変換中: $input → $output"
-  ffmpeg -i "$input" -c:v hap -format "$format" -c:a copy "$output"
-  echo "✅ 完了: $output"
+  echo "▶️ Converting: $input → $output"
+  if "$ffmpeg" -i "$input" -c:v hap -format "$format" -c:a copy "$output"; then
+    echo "✅ Done: $output"
+  else
+    echo "❌ Failed: $input"
+  fi
 done

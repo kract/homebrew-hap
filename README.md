@@ -1,62 +1,39 @@
-# homebrew-hap
+# hap
 
-動画ファイルをHAPコーデックに変換するためのHomebrew用タップです。
+Convert videos to the HAP codec from the command line. `hap` is a small wrapper around ffmpeg, distributed as a Homebrew tap.
 
-## 概要
-
-このツールは、ffmpegを使用して動画ファイルを簡単にHAPコーデックに変換することができます。
-
-## インストール
+## Install
 
 ```bash
 brew tap kract/hap
 brew install hap
 ```
 
-## 使用方法
+Requires macOS and Homebrew. `ffmpeg-full` is installed as a dependency, because the regular `ffmpeg` formula does not include the HAP encoder. It does not replace an `ffmpeg` you already have installed.
 
-### 基本的な使用方法
-
-```bash
-# 現在のディレクトリ内のすべての.movファイルをHAPに変換
-hap
-
-# 特定のファイルを変換
-hap input.mov
-
-# 複数のファイルを変換
-hap video1.mov video2.mov video3.mov
-```
-
-### HAPフォーマットの指定
+## Usage
 
 ```bash
-# 標準HAP
-hap input.mov
-
-# HAP Alpha（アルファチャンネル付き）
-hap hap_alpha input.mov
-
-# HAP Q（高品質）
-hap hap_q input.mov
-
-# HAP Q Alpha（高品質・アルファチャンネル付き）
-hap hap_q_alpha input.mov
+hap [format] [file ...]
 ```
 
-## 出力ファイル
+With no files, `hap` converts every `.mov` in the current directory.
 
-変換されたファイルは、元のファイル名に使用したHAPフォーマットのサフィックスを付けて保存されます。
+```bash
+hap                          # all .mov files in this directory
+hap input.mov                # one file
+hap video1.mov video2.mov    # several files
+hap hap_q input.mov          # one file, as HAP Q
+```
 
-例：
-- `input.mov` → `input_hap.mov`
-- `input.mov` → `input_hap_alpha.mov`（hap_alpha使用時）
+### Formats
 
-## 依存関係
+| Format | Description |
+| --- | --- |
+| `hap` | Standard HAP (default) |
+| `hap_alpha` | HAP with an alpha channel |
+| `hap_q` | Higher quality |
 
-- ffmpeg
+### Output
 
-## システム要件
-
-- macOS
-- Homebrew
+Each result is saved next to its source as a `.mov`, with the format added to the name: `input.mov` becomes `input_hap.mov`, or `input_hap_q.mov` with `hap_q`. Audio is copied without re-encoding.
